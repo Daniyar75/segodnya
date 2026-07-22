@@ -3,17 +3,20 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Накопительная ипотека — калькулятор</title>
+<title>Тұрғын үй құрылыс жинақтары — калькулятор</title>
 <style>
   :root {
-    --accent: #f5511e;
-    --accent-dark: #d5410f;
+    --green: #1f9d55;
+    --green-dark: #167a42;
+    --green-light: #e8f6ec;
+    --border-green: #bfe3c8;
+    --yellow: #f2c94c;
     --bg: #f4f5f7;
     --card: #ffffff;
     --text: #1c1f26;
-    --muted: #6b7280;
+    --muted: #7a8699;
     --border: #e5e7eb;
-    --radius: 16px;
+    --radius: 14px;
   }
   * { box-sizing: border-box; }
   body {
@@ -21,285 +24,414 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
+    padding: 32px 16px;
   }
-  header {
-    background: linear-gradient(135deg, #1c1f26, #2c313d);
-    color: #fff;
-    padding: 40px 20px 90px;
-    text-align: center;
-  }
-  header .badge {
-    display: inline-block;
-    background: var(--accent);
-    color: #fff;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    padding: 5px 14px;
-    border-radius: 999px;
-    margin-bottom: 16px;
-  }
-  header h1 {
-    margin: 0 0 10px;
-    font-size: 1.9rem;
-  }
-  header p {
-    margin: 0 auto;
-    max-width: 640px;
-    color: #c7cad1;
-    font-size: 0.95rem;
-    line-height: 1.5;
-  }
-  .wrap {
+  .page {
     max-width: 1080px;
-    margin: -60px auto 60px;
-    padding: 0 20px;
-  }
-  .grid {
+    margin: 0 auto;
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: 24px;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 40px;
+    align-items: start;
   }
   @media (max-width: 860px) {
-    .grid { grid-template-columns: 1fr; }
+    .page { grid-template-columns: 1fr; }
   }
-  .card {
-    background: var(--card);
-    border-radius: var(--radius);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-    padding: 28px;
-  }
-  .card h2 {
-    margin: 0 0 20px;
-    font-size: 1.15rem;
-  }
-  .field {
-    margin-bottom: 24px;
-  }
+
+  /* ---------- left column ---------- */
+  .field { margin-bottom: 26px; }
   .field label {
+    display: block;
+    font-size: 0.92rem;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .label-row {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    font-size: 0.88rem;
-    color: var(--muted);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
-  .field label .val {
-    font-size: 1rem;
-    font-weight: 700;
+  .label-row .pct { color: var(--text); font-weight: 600; }
+  .input-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border: 1.5px solid var(--border-green);
+    border-radius: 10px;
+    background: #fff;
+    padding: 12px 40px 12px 14px;
+  }
+  .input-box input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-size: 1.1rem;
+    font-weight: 600;
     color: var(--text);
+    background: transparent;
   }
-  input[type="range"] {
+  .input-box .suffix {
+    position: absolute;
+    right: 14px;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+  .hint { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+
+  input[type="range"].jarna-slider {
     -webkit-appearance: none;
     width: 100%;
-    height: 6px;
+    height: 5px;
     border-radius: 3px;
-    background: var(--border);
+    background: var(--border-green);
+    margin-top: 12px;
     outline: none;
   }
-  input[type="range"]::-webkit-slider-thumb {
+  input[type="range"].jarna-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 20px;
-    height: 20px;
+    width: 18px; height: 18px;
     border-radius: 50%;
-    background: var(--accent);
-    cursor: pointer;
+    background: var(--green);
     border: 3px solid #fff;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-  }
-  input[type="range"]::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--accent);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
     cursor: pointer;
-    border: 3px solid #fff;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
   }
-  .minmax {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.75rem;
-    color: #9ca3af;
-    margin-top: 6px;
-  }
-  .toggle-group {
-    display: flex;
-    gap: 10px;
-  }
-  .toggle-group button {
-    flex: 1;
-    padding: 14px 10px;
-    border-radius: 12px;
-    border: 2px solid var(--border);
-    background: #fff;
-    cursor: pointer;
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--text);
-    transition: 0.15s;
-    text-align: left;
-  }
-  .toggle-group button small {
-    display: block;
-    font-weight: 400;
-    color: var(--muted);
-    font-size: 0.75rem;
-    margin-top: 4px;
-  }
-  .toggle-group button.active {
-    border-color: var(--accent);
-    background: #fff5f2;
-    color: var(--accent-dark);
-  }
-  .toggle-group button.active small { color: var(--accent-dark); }
 
-  .result-card {
-    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  .term-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .term-pills button {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-green);
+    background: #fff;
+    color: var(--text);
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .term-pills button.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+    font-weight: 700;
+  }
+  .term-pills button .star { color: #f2b90c; }
+  .term-pills button.active .star { color: #ffe07a; }
+
+  .method-toggle {
+    display: flex;
+    gap: 8px;
+  }
+  .method-toggle button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-green);
+    background: #fff;
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .method-toggle button.active {
+    background: var(--green);
+    border-color: var(--green);
     color: #fff;
   }
-  .result-card h2 { color: #fff; }
-  .monthly {
-    font-size: 2.3rem;
-    font-weight: 800;
-    line-height: 1.1;
-    margin-bottom: 4px;
-  }
-  .monthly-label {
-    font-size: 0.85rem;
-    color: rgba(255,255,255,0.85);
-    margin-bottom: 22px;
-  }
-  .stat-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 12px 0;
-    border-top: 1px solid rgba(255,255,255,0.2);
-    font-size: 0.9rem;
-  }
-  .stat-row span:first-child { color: rgba(255,255,255,0.8); }
-  .stat-row span:last-child { font-weight: 700; }
 
-  .conditions {
-    margin-top: 24px;
-  }
-  .conditions ul {
-    margin: 0;
-    padding-left: 20px;
-    color: var(--muted);
-    font-size: 0.88rem;
-    line-height: 1.7;
-  }
-
-  .schedule-toggle {
-    margin-top: 20px;
+  .schedule-link {
     background: none;
     border: none;
-    color: #ffffff;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    color: var(--green-dark);
     font-weight: 600;
+    font-size: 0.92rem;
     cursor: pointer;
-    font-size: 0.88rem;
     padding: 0;
   }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 16px;
+
+  /* ---------- right column (result card) ---------- */
+  .result-card {
+    background: var(--card);
+    border: 2px solid var(--green);
+    border-radius: 22px;
+    padding: 26px;
+  }
+
+  .timeline-track {
+    display: flex;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--border);
+  }
+  .timeline-track .seg-savings { background: var(--yellow); }
+  .timeline-track .seg-loan { background: var(--green); }
+
+  .timeline-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    gap: 6px;
+  }
+  .timeline-labels > div:nth-child(2) { text-align: center; }
+  .timeline-labels > div:last-child { text-align: right; }
+  .timeline-labels b { display: block; color: var(--text); font-size: 0.9rem; }
+
+  .tabs {
+    display: flex;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 4px;
+    margin: 22px 0 20px;
+    gap: 4px;
+  }
+  .tabs button {
+    flex: 1;
+    padding: 12px 6px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
     font-size: 0.85rem;
+    cursor: pointer;
   }
-  th, td {
-    text-align: right;
-    padding: 8px 6px;
-    border-bottom: 1px solid var(--border);
+  .tabs button.active {
+    background: var(--green);
+    color: #fff;
   }
+
+  .tab-content h3 {
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 0 0 20px;
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 8px;
+  }
+  .stat-grid .stat { text-align: center; }
+  .stat .stat-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+  .stat .stat-value { font-size: 1.25rem; font-weight: 800; }
+
+  .total-block {
+    text-align: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .total-block .stat-label { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+  .total-block .stat-value { font-size: 1.7rem; font-weight: 800; }
+
+  .stack-bar {
+    display: flex;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .stack-bar .p-jarna { background: #4f8ef7; }
+  .stack-bar .p-contrib { background: var(--yellow); }
+  .stack-bar .p-interest { background: var(--green); }
+
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-bottom: 8px; font-size: 0.85rem; }
+  .legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+  .legend .d-jarna { background: #4f8ef7; }
+  .legend .d-contrib { background: var(--yellow); }
+  .legend .d-interest { background: var(--green); }
+
+  .cta {
+    width: 100%;
+    margin-top: 22px;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    background: var(--green);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .disclaimer {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+
+  .schedule-card {
+    grid-column: 1 / -1;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    padding: 26px;
+    margin-top: 8px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { text-align: right; padding: 8px 6px; border-bottom: 1px solid var(--border); }
   th:first-child, td:first-child { text-align: left; }
   th { color: var(--muted); font-weight: 600; }
+  tr.phase-split td { border-bottom: 2px solid var(--green); }
 
   footer {
+    max-width: 1080px;
+    margin: 24px auto 0;
     text-align: center;
     color: #9ca3af;
     font-size: 0.78rem;
-    padding: 0 20px 40px;
-    max-width: 720px;
-    margin: 0 auto;
     line-height: 1.6;
   }
 </style>
 </head>
 <body>
 
-<header>
-  <span class="badge">Накопительная ипотека</span>
-  <h1>Ипотечный калькулятор</h1>
-  <p>Совместная программа с BI Group на новостройки по договору долевого участия.
-     Ставка зависит от размера первоначального взноса — рассчитайте платёж заранее.</p>
-</header>
+<div class="page">
+  <div class="left-col">
+    <div class="field">
+      <label>Тұрғын үй құны</label>
+      <div class="input-box">
+        <input id="price" type="text" value="27 000 000" />
+        <span class="suffix">₸</span>
+      </div>
+      <div class="hint">6 000 000 — 100 000 000 ₸-ге дейін</div>
+    </div>
 
-<div class="wrap">
-  <div class="grid">
-    <div class="card">
-      <h2>Параметры кредита</h2>
+    <div class="field">
+      <div class="label-row">
+        <label style="margin:0;">Депозитке салынатын жарна</label>
+        <span class="pct" id="jarnaPct">30%</span>
+      </div>
+      <div class="input-box">
+        <input id="jarnaAmount" type="text" value="8 100 000" />
+        <span class="suffix">₸</span>
+      </div>
+      <input type="range" class="jarna-slider" id="jarnaSlider" min="30" max="50" step="1" value="30" />
+    </div>
 
-      <div class="field">
-        <label>Стоимость жилья <span class="val" id="priceVal">25 000 000 ₸</span></label>
-        <input type="range" id="price" min="5000000" max="80000000" step="500000" value="25000000" />
-        <div class="minmax"><span>5 000 000 ₸</span><span>80 000 000 ₸</span></div>
+    <div class="field">
+      <label>Қарыз мерзімі</label>
+      <div class="term-pills" id="termPills"></div>
+    </div>
+
+    <div class="field">
+      <label>Өтеу әдісі</label>
+      <div class="method-toggle" id="methodToggle">
+        <button class="active" data-method="annuity">Аннуитет</button>
+        <button data-method="diff">Тең үлестермен</button>
+      </div>
+    </div>
+
+    <button class="schedule-link" id="scheduleLink">📄 Төлем кестесі</button>
+  </div>
+
+  <div class="right-col">
+    <div class="result-card">
+      <div class="timeline-track">
+        <div class="seg-savings" id="segSavings"></div>
+        <div class="seg-loan" id="segLoan"></div>
+      </div>
+      <div class="timeline-labels">
+        <div><b>Қазір</b>Қарыз + депозит</div>
+        <div><b id="phase1Label">60 мес.</b><span id="rateTransitionLabel">10%</span>-ға өту</div>
+        <div><b id="totalTermLabel">106 мес.</b>Қарыз жабылды</div>
       </div>
 
-      <div class="field">
-        <label>Первоначальный взнос</label>
-        <div class="toggle-group">
-          <button type="button" class="tier active" data-rate="10" data-term="20" data-percent="30">
-            30%
-            <small>ставка 10%, срок до 20 лет</small>
-          </button>
-          <button type="button" class="tier" data-rate="5" data-term="25" data-percent="50">
-            50%
-            <small>ставка 5%, срок до 25 лет</small>
-          </button>
+      <div class="tabs">
+        <button class="active" data-tab="now">Қазір (1-<span id="tabP1">60</span>)</button>
+        <button data-tab="deposit">Депозит</button>
+        <button data-tab="after">Кейін (<span id="tabP2">61</span>+)</button>
+      </div>
+
+      <div class="tab-content" id="tabNow">
+        <h3>Қазір (алғашқы <span id="p1MonthsText">60</span> ай)</h3>
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="stat-label">Несие бойынша төлем</div>
+            <div class="stat-value" id="loanPaymentNow">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Депозитке жарна</div>
+            <div class="stat-value" id="depositMonthlyNow">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Пайыз (ЖТММ)</div>
+            <div class="stat-value" id="intermRateNow">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Қарыз мерзімі</div>
+            <div class="stat-value" id="nominalTermNow">—</div>
+          </div>
+        </div>
+        <div class="total-block">
+          <div class="stat-label">Барлығы айына</div>
+          <div class="stat-value" id="totalNow">—</div>
         </div>
       </div>
 
-      <div class="field">
-        <label>Срок кредита <span class="val" id="termVal">20 лет</span></label>
-        <input type="range" id="term" min="1" max="20" step="1" value="20" />
-        <div class="minmax"><span>1 год</span><span id="termMax">20 лет</span></div>
+      <div class="tab-content" id="tabDeposit" hidden>
+        <h3>Депозиттегі сома <span id="p1MonthsText2">60</span> айдан кейін</h3>
+        <div class="stack-bar">
+          <div class="p-jarna" id="barJarna"></div>
+          <div class="p-contrib" id="barContrib"></div>
+          <div class="p-interest" id="barInterest"></div>
+        </div>
+        <div class="legend">
+          <span><span class="dot d-jarna"></span>Жарна <span id="legJarna">—</span></span>
+          <span><span class="dot d-contrib"></span>+ Жарналар <span id="legContrib">—</span></span>
+          <span><span class="dot d-interest"></span>+ Сыйақы 7% <span id="legInterest">—</span></span>
+        </div>
+        <div class="total-block">
+          <div class="stat-label">Барлығы депозитте</div>
+          <div class="stat-value" id="depositTotal">—</div>
+        </div>
       </div>
 
-      <div class="conditions">
-        <h2 style="font-size:1rem;">Условия программы</h2>
-        <ul>
-          <li>Взнос 30% — ставка 10% годовых (ГЭСВ 10.5%), срок до 20 лет</li>
-          <li>Взнос 50% — ставка 5% годовых (ГЭСВ 5.1%), срок до 25 лет</li>
-          <li>Только новостройки BI Group, оформление по ДДУ</li>
-          <li>Возраст заёмщика: 25–50 лет, гражданство РК</li>
-        </ul>
+      <div class="tab-content" id="tabAfter" hidden>
+        <h3>Ауысу (<span id="p2StartText">61</span>-айдан бастап)</h3>
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="stat-label">Қарыз сомасы</div>
+            <div class="stat-value" id="phase2Loan">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Депозитке жарна</div>
+            <div class="stat-value" id="phase2Deposit">0 ₸</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Мерзімі</div>
+            <div class="stat-value" id="phase2Term">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Мөлшерлеме (ЖТММ)</div>
+            <div class="stat-value" id="phase2Rate">—</div>
+          </div>
+        </div>
+        <div class="total-block">
+          <div class="stat-label">Төлем айына</div>
+          <div class="stat-value" id="phase2Payment">—</div>
+        </div>
       </div>
-    </div>
 
-    <div class="card result-card">
-      <h2>Ежемесячный платёж</h2>
-      <div class="monthly" id="monthly">0 ₸</div>
-      <div class="monthly-label">аннуитетный платёж</div>
-
-      <div class="stat-row"><span>Сумма кредита</span><span id="loanAmount">0 ₸</span></div>
-      <div class="stat-row"><span>Первоначальный взнос</span><span id="downAmount">0 ₸</span></div>
-      <div class="stat-row"><span>Ставка</span><span id="rateVal">10% годовых</span></div>
-      <div class="stat-row"><span>Переплата по кредиту</span><span id="overpay">0 ₸</span></div>
-      <div class="stat-row"><span>Итого выплат</span><span id="totalPay">0 ₸</span></div>
-
-      <button class="schedule-toggle" id="scheduleBtn">Показать график платежей по годам ▾</button>
+      <button class="cta">Банк мақұлдауын алу</button>
+      <div class="disclaimer">Есептеу шамамен алынған, оферта болып табылмайды</div>
     </div>
   </div>
 
-  <div class="card" id="scheduleCard" style="display:none; margin-top:24px;">
-    <h2>График погашения по годам</h2>
+  <div class="schedule-card" id="scheduleCard" hidden>
+    <h2 style="font-size:1.05rem;margin:0 0 16px;">Төлем кестесі (жылдар бойынша)</h2>
     <table>
       <thead>
-        <tr><th>Год</th><th>Погашено долга</th><th>Начислено процентов</th><th>Остаток долга</th></tr>
+        <tr><th>Жыл</th><th>Кезең</th><th>Төлем / жылына</th><th>Депозит жарнасы</th><th>Қарыз қалдығы</th></tr>
       </thead>
       <tbody id="scheduleBody"></tbody>
     </table>
@@ -307,112 +439,241 @@
 </div>
 
 <footer>
-  Это неофициальный демонстрационный калькулятор, воссозданный по открытым данным о программе
-  «Накопительная ипотека» Freedom Bank и BI Group. Точные условия, ставки и требования уточняйте
-  на официальном сайте банка перед подачей заявки.
+  Бұл — «Тұрғын үй құрылыс жинақтары» (ЖСС) сызбасының бейресми демо-нұсқасы: алғашқы кезеңде аралық
+  заем бойынша төлеммен қатар депозитке жарна жинақталады, содан кейін жинақ есебінен қарыз азайтылып,
+  жеңілдетілген мөлшерлемемен тұрғын үй несиесіне ауысады. Дәл шарттар мен мөлшерлемелерді банктің
+  ресми сайтынан тексеріңіз.
 </footer>
 
 <script>
   const priceInput = document.getElementById('price');
-  const termInput = document.getElementById('term');
-  const tierButtons = document.querySelectorAll('.tier');
-  const scheduleBtn = document.getElementById('scheduleBtn');
+  const jarnaAmountInput = document.getElementById('jarnaAmount');
+  const jarnaSlider = document.getElementById('jarnaSlider');
+  const jarnaPctLabel = document.getElementById('jarnaPct');
+  const termPillsWrap = document.getElementById('termPills');
+  const methodToggle = document.getElementById('methodToggle');
+  const scheduleLink = document.getElementById('scheduleLink');
   const scheduleCard = document.getElementById('scheduleCard');
 
-  let currentRate = 10;
-  let currentTermMax = 20;
-  let currentPercent = 30;
+  const TERM_OPTIONS = [80, 94, 106, 116, 125, 132];
+  const PHASE1_MONTHS = 60;
+  const DEPOSIT_ANNUAL_RATE = 7;
+  const TOPUP_ANNUAL_RATE = 4.664; // calibrated: monthly deposit top-up as % of jarna per year
+
+  let selectedTerm = 106;
+  let method = 'annuity';
 
   const fmt = (n) => Math.round(n).toLocaleString('ru-RU') + ' ₸';
+  const parseNum = (str) => parseFloat(String(str).replace(/[^\d.]/g, '')) || 0;
+  const formatNumInput = (n) => Math.round(n).toLocaleString('ru-RU');
 
-  function setTier(btn) {
-    tierButtons.forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentRate = parseFloat(btn.dataset.rate);
-    currentTermMax = parseInt(btn.dataset.term, 10);
-    currentPercent = parseInt(btn.dataset.percent, 10);
+  function lerp(a, b, t) { return a + (b - a) * t; }
 
-    termInput.max = currentTermMax;
-    if (parseInt(termInput.value, 10) > currentTermMax) {
-      termInput.value = currentTermMax;
-    }
-    document.getElementById('termMax').textContent = currentTermMax + ' лет';
-    document.getElementById('rateVal').textContent = currentRate + '% годовых';
-    calculate();
+  function annuityPayment(P, r, n) {
+    if (r === 0) return P / n;
+    const f = Math.pow(1 + r, n);
+    return P * r * f / (f - 1);
   }
 
-  tierButtons.forEach(btn => btn.addEventListener('click', () => setTier(btn)));
+  function buildTermPills() {
+    termPillsWrap.innerHTML = '';
+    TERM_OPTIONS.forEach((t) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.term = t;
+      const isLast = t === TERM_OPTIONS[TERM_OPTIONS.length - 1];
+      btn.innerHTML = (isLast ? '<span class="star">★</span>' : '') + t + ' ай';
+      if (t === selectedTerm) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        selectedTerm = t;
+        document.querySelectorAll('.term-pills button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        calculate();
+      });
+      termPillsWrap.appendChild(btn);
+    });
+  }
+
+  methodToggle.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      methodToggle.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      method = btn.dataset.method;
+      calculate();
+    });
+  });
+
+  document.querySelectorAll('.tabs button').forEach(tabBtn => {
+    tabBtn.addEventListener('click', () => {
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+      tabBtn.classList.add('active');
+      ['tabNow', 'tabDeposit', 'tabAfter'].forEach(id => document.getElementById(id).hidden = true);
+      const map = { now: 'tabNow', deposit: 'tabDeposit', after: 'tabAfter' };
+      document.getElementById(map[tabBtn.dataset.tab]).hidden = false;
+    });
+  });
+
+  jarnaSlider.addEventListener('input', () => {
+    const price = parseNum(priceInput.value);
+    const pct = parseInt(jarnaSlider.value, 10);
+    jarnaAmountInput.value = formatNumInput(price * pct / 100);
+    calculate();
+  });
+
+  priceInput.addEventListener('input', () => {
+    const price = parseNum(priceInput.value);
+    const pct = parseInt(jarnaSlider.value, 10);
+    jarnaAmountInput.value = formatNumInput(price * pct / 100);
+    calculate();
+  });
+  priceInput.addEventListener('blur', () => { priceInput.value = formatNumInput(parseNum(priceInput.value)); });
+
+  jarnaAmountInput.addEventListener('input', () => {
+    const price = parseNum(priceInput.value) || 1;
+    const amount = parseNum(jarnaAmountInput.value);
+    let pct = Math.round((amount / price) * 100);
+    pct = Math.min(50, Math.max(30, pct));
+    jarnaSlider.value = pct;
+    calculate();
+  });
+  jarnaAmountInput.addEventListener('blur', () => { jarnaAmountInput.value = formatNumInput(parseNum(jarnaAmountInput.value)); });
+
+  scheduleLink.addEventListener('click', () => {
+    scheduleCard.hidden = !scheduleCard.hidden;
+    scheduleLink.textContent = scheduleCard.hidden ? '📄 Төлем кестесі' : '📄 Кестені жасыру';
+  });
 
   function calculate() {
-    const price = parseFloat(priceInput.value);
-    const termYears = parseInt(termInput.value, 10);
-    const months = termYears * 12;
-    const downAmount = price * currentPercent / 100;
-    const loanAmount = price - downAmount;
-    const monthlyRate = currentRate / 12 / 100;
+    const price = parseNum(priceInput.value);
+    const jarnaPct = parseInt(jarnaSlider.value, 10);
+    const jarnaAmount = price * jarnaPct / 100;
+    const t = (jarnaPct - 30) / 20; // 0 at 30%, 1 at 50%
 
-    const factor = Math.pow(1 + monthlyRate, months);
-    const monthly = loanAmount * monthlyRate * factor / (factor - 1);
+    const finalRate = lerp(10, 5, t);
+    const intermRate = finalRate + 2;
+    const maxTermYears = lerp(20, 25, t);
+    const nominalMonths = Math.round(maxTermYears * 12);
 
-    const totalPay = monthly * months;
-    const overpay = totalPay - loanAmount;
+    const phase1 = PHASE1_MONTHS;
+    const totalMonths = selectedTerm;
+    const phase2 = Math.max(totalMonths - phase1, 1);
 
-    document.getElementById('priceVal').textContent = fmt(price);
-    document.getElementById('termVal').textContent = termYears + (termYears === 1 ? ' год' : (termYears < 5 ? ' года' : ' лет'));
-    document.getElementById('monthly').textContent = fmt(monthly);
-    document.getElementById('loanAmount').textContent = fmt(loanAmount);
-    document.getElementById('downAmount').textContent = fmt(downAmount) + ` (${currentPercent}%)`;
-    document.getElementById('overpay').textContent = fmt(overpay);
-    document.getElementById('totalPay').textContent = fmt(totalPay);
+    jarnaPctLabel.textContent = jarnaPct + '%';
 
-    buildSchedule(loanAmount, monthlyRate, months, termYears);
+    // --- Phase 1: intermediate loan over full price, nominal term ---
+    const rLoan = intermRate / 12 / 100;
+    const intermPaymentAnnuity = annuityPayment(price, rLoan, nominalMonths);
+    const principalM1 = price / nominalMonths;
+    const intermPaymentDiff = principalM1 + price * rLoan; // first-month payment if differentiated
+
+    const loanPaymentNow = method === 'annuity' ? intermPaymentAnnuity : intermPaymentDiff;
+
+    // --- Deposit accumulation over phase1 months ---
+    const depositMonthly = jarnaAmount * TOPUP_ANNUAL_RATE / 12 / 100;
+    const rDep = Math.pow(1 + DEPOSIT_ANNUAL_RATE / 100, 1 / 12) - 1;
+    const fDep = Math.pow(1 + rDep, phase1);
+    const depositFvLump = jarnaAmount * fDep;
+    const depositFvContrib = depositMonthly * ((fDep - 1) / rDep);
+    const depositTotal = depositFvLump + depositFvContrib;
+    const depositInterest = depositTotal - jarnaAmount - depositMonthly * phase1;
+
+    // --- Loan balance after phase1 (based on annuity schedule, regardless of display mode) ---
+    const fLoan1 = Math.pow(1 + rLoan, phase1);
+    const balanceAfterPhase1 = price * fLoan1 - intermPaymentAnnuity * (fLoan1 - 1) / rLoan;
+
+    // --- Phase 2: remaining loan after deposit payoff ---
+    const phase2Loan = Math.max(balanceAfterPhase1 - depositTotal, 0);
+    const rFinal = finalRate / 12 / 100;
+    const phase2PaymentAnnuity = annuityPayment(phase2Loan, rFinal, phase2);
+    const principalM2 = phase2Loan / phase2;
+    const phase2PaymentDiff = principalM2 + phase2Loan * rFinal;
+    const phase2Payment = method === 'annuity' ? phase2PaymentAnnuity : phase2PaymentDiff;
+
+    // --- Timeline ---
+    const p1Pct = Math.min(100, (phase1 / totalMonths) * 100);
+    document.getElementById('segSavings').style.width = p1Pct + '%';
+    document.getElementById('segLoan').style.width = (100 - p1Pct) + '%';
+    document.getElementById('phase1Label').textContent = phase1 + ' мес.';
+    document.getElementById('rateTransitionLabel').textContent = finalRate.toFixed(0) + '%';
+    document.getElementById('totalTermLabel').textContent = totalMonths + ' мес.';
+
+    document.getElementById('tabP1').textContent = phase1;
+    document.getElementById('tabP2').textContent = phase1 + 1;
+    document.getElementById('p1MonthsText').textContent = phase1;
+    document.getElementById('p1MonthsText2').textContent = phase1;
+    document.getElementById('p2StartText').textContent = phase1 + 1;
+
+    // --- Tab: Now ---
+    document.getElementById('loanPaymentNow').textContent = fmt(loanPaymentNow);
+    document.getElementById('depositMonthlyNow').textContent = fmt(depositMonthly);
+    document.getElementById('intermRateNow').textContent = intermRate.toFixed(1) + '% (' + (intermRate + 0.7).toFixed(1) + '%) бастап';
+    document.getElementById('nominalTermNow').textContent = nominalMonths + ' мес.';
+    document.getElementById('totalNow').textContent = fmt(loanPaymentNow + depositMonthly);
+
+    // --- Tab: Deposit ---
+    const total3 = jarnaAmount + (depositMonthly * phase1) + depositInterest;
+    document.getElementById('barJarna').style.width = (jarnaAmount / total3 * 100) + '%';
+    document.getElementById('barContrib').style.width = (depositMonthly * phase1 / total3 * 100) + '%';
+    document.getElementById('barInterest').style.width = (depositInterest / total3 * 100) + '%';
+    document.getElementById('legJarna').textContent = fmt(jarnaAmount);
+    document.getElementById('legContrib').textContent = fmt(depositMonthly * phase1);
+    document.getElementById('legInterest').textContent = '= ' + fmt(depositInterest);
+    document.getElementById('depositTotal').textContent = fmt(depositTotal);
+
+    // --- Tab: After ---
+    document.getElementById('phase2Loan').textContent = fmt(phase2Loan);
+    document.getElementById('phase2Term').textContent = phase2 + ' мес.';
+    document.getElementById('phase2Rate').textContent = finalRate.toFixed(1) + '% (' + (finalRate + 0.5).toFixed(1) + '%)';
+    document.getElementById('phase2Payment').textContent = fmt(phase2Payment);
+
+    buildSchedule(price, rLoan, nominalMonths, phase1, depositMonthly, phase2Loan, rFinal, phase2, intermPaymentAnnuity);
   }
 
-  function buildSchedule(loanAmount, monthlyRate, months, termYears) {
-    let balance = loanAmount;
-    const monthly = loanAmount * monthlyRate * Math.pow(1 + monthlyRate, months) / (Math.pow(1 + monthlyRate, months) - 1);
+  function buildSchedule(price, rLoan, nominalMonths, phase1, depositMonthly, phase2Loan, rFinal, phase2, intermPayment) {
     const rows = [];
-    let yearPrincipal = 0, yearInterest = 0;
-
-    for (let m = 1; m <= months; m++) {
-      const interest = balance * monthlyRate;
-      const principal = monthly - interest;
+    let balance = price;
+    let yearPay = 0, yearDep = 0;
+    for (let m = 1; m <= phase1; m++) {
+      const interest = balance * rLoan;
+      const principal = intermPayment - interest;
       balance -= principal;
-      yearPrincipal += principal;
-      yearInterest += interest;
+      yearPay += intermPayment;
+      yearDep += depositMonthly;
+      if (m % 12 === 0 || m === phase1) {
+        rows.push({ year: Math.ceil(m / 12), phase: 'Жинақтау', pay: yearPay, dep: yearDep, balance: Math.max(balance, 0) });
+        yearPay = 0; yearDep = 0;
+      }
+    }
+    rows[rows.length - 1].split = true;
 
-      if (m % 12 === 0 || m === months) {
-        rows.push({
-          year: Math.ceil(m / 12),
-          principal: yearPrincipal,
-          interest: yearInterest,
-          balance: Math.max(balance, 0)
-        });
-        yearPrincipal = 0;
-        yearInterest = 0;
+    let balance2 = phase2Loan;
+    const payment2 = annuityPayment(phase2Loan, rFinal, phase2);
+    yearPay = 0;
+    const startYear = Math.ceil(phase1 / 12);
+    for (let m = 1; m <= phase2; m++) {
+      const interest = balance2 * rFinal;
+      const principal = payment2 - interest;
+      balance2 -= principal;
+      yearPay += payment2;
+      if (m % 12 === 0 || m === phase2) {
+        rows.push({ year: startYear + Math.ceil(m / 12), phase: 'Несие', pay: yearPay, dep: 0, balance: Math.max(balance2, 0) });
+        yearPay = 0;
       }
     }
 
     const body = document.getElementById('scheduleBody');
     body.innerHTML = rows.map(r => `
-      <tr>
+      <tr class="${r.split ? 'phase-split' : ''}">
         <td>${r.year}</td>
-        <td>${fmt(r.principal)}</td>
-        <td>${fmt(r.interest)}</td>
+        <td>${r.phase}</td>
+        <td>${fmt(r.pay)}</td>
+        <td>${fmt(r.dep)}</td>
         <td>${fmt(r.balance)}</td>
       </tr>
     `).join('');
   }
 
-  scheduleBtn.addEventListener('click', () => {
-    const isHidden = scheduleCard.style.display === 'none';
-    scheduleCard.style.display = isHidden ? 'block' : 'none';
-    scheduleBtn.textContent = isHidden ? 'Скрыть график платежей ▴' : 'Показать график платежей по годам ▾';
-  });
-
-  priceInput.addEventListener('input', calculate);
-  termInput.addEventListener('input', calculate);
-
+  buildTermPills();
   calculate();
 </script>
 
