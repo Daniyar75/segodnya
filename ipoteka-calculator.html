@@ -269,6 +269,43 @@
     margin-top: 12px;
   }
 
+  .rates-section {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 8px;
+  }
+  @media (max-width: 860px) {
+    .rates-section { grid-template-columns: 1fr; }
+  }
+  .rates-table-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    padding: 26px;
+  }
+  #ratesTable tr.active-rate td { background: var(--green-light); font-weight: 700; }
+  .info-box {
+    background: #e8f2fb;
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex;
+    gap: 14px;
+  }
+  .info-box .info-icon {
+    color: #3b82c4;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .info-box p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: #2c3e52;
+    white-space: pre-line;
+  }
+
   .schedule-card {
     grid-column: 1 / -1;
     background: var(--card);
@@ -316,6 +353,11 @@
         <span class="suffix">₸</span>
       </div>
       <input type="range" class="jarna-slider" id="jarnaSlider" min="30" max="50" step="1" value="30" />
+    </div>
+
+    <div class="field">
+      <label>Жинақтау мерзімі</label>
+      <div class="term-pills" id="accumPills"></div>
     </div>
 
     <div class="field">
@@ -427,6 +469,22 @@
     </div>
   </div>
 
+  <div class="rates-section">
+    <div class="rates-table-card">
+      <h2 style="font-size:1.05rem;margin:0 0 16px;">Ставки по сроку накопления</h2>
+      <table id="ratesTable">
+        <thead>
+          <tr><th>Срок накопления</th><th>Заём сейчас</th><th>Жилищный заём</th></tr>
+        </thead>
+        <tbody id="ratesTableBody"></tbody>
+      </table>
+    </div>
+    <div class="info-box">
+      <div class="info-icon">ⓘ</div>
+      <p id="infoExample"></p>
+    </div>
+  </div>
+
   <div class="schedule-card" id="scheduleCard" hidden>
     <h2 style="font-size:1.05rem;margin:0 0 16px;">Төлем кестесі (жылдар бойынша)</h2>
     <table>
@@ -455,11 +513,15 @@
   const scheduleLink = document.getElementById('scheduleLink');
   const scheduleCard = document.getElementById('scheduleCard');
 
-  const TERM_OPTIONS = [80, 94, 106, 116, 125, 132];
-  const PHASE1_MONTHS = 60;
+  const ACCUM_OPTIONS = [36, 48, 60, 72, 84, 96];
+  // base intermediate ("Заём сейчас") rate by savings term, at jarna = 30%; housing-loan rate is flat 10% at this tier
+  const ACCUM_RATE_TABLE = { 36: 14.5, 48: 13.0, 60: 12.0, 72: 11.5, 84: 11.0, 96: 10.5 };
+  // total-term pill offsets relative to the chosen accumulation term (calibrated so accum=60 reproduces 80..132)
+  const TERM_OFFSETS = [20, 34, 46, 56, 65, 72];
   const DEPOSIT_ANNUAL_RATE = 7;
   const TOPUP_ANNUAL_RATE = 4.664; // calibrated: monthly deposit top-up as % of jarna per year
 
+  let selectedAccum = 60;
   let selectedTerm = 106;
   let method = 'annuity';
 
@@ -475,13 +537,36 @@
     return P * r * f / (f - 1);
   }
 
+  function buildAccumPills() {
+    const accumPillsWrap = document.getElementById('accumPills');
+    accumPillsWrap.innerHTML = '';
+    ACCUM_OPTIONS.forEach((a) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.accum = a;
+      btn.textContent = a + ' ай';
+      if (a === selectedAccum) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        selectedAccum = a;
+        accumPillsWrap.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        buildTermPills();
+        calculate();
+      });
+      accumPillsWrap.appendChild(btn);
+    });
+  }
+
   function buildTermPills() {
+    // total-term options are derived from the accumulation term via fixed offsets
+    const options = TERM_OFFSETS.map(o => selectedAccum + o);
+    if (!options.includes(selectedTerm)) selectedTerm = options[2];
     termPillsWrap.innerHTML = '';
-    TERM_OPTIONS.forEach((t) => {
+    options.forEach((t) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset.term = t;
-      const isLast = t === TERM_OPTIONS[TERM_OPTIONS.length - 1];
+      const isLast = t === options[options.length - 1];
       btn.innerHTML = (isLast ? '<span class="star">★</span>' : '') + t + ' ай';
       if (t === selectedTerm) btn.classList.add('active');
       btn.addEventListener('click', () => {
@@ -492,6 +577,19 @@
       });
       termPillsWrap.appendChild(btn);
     });
+  }
+
+  function buildRatesTable(jarnaPct, finalRate) {
+    const delta = 10 - finalRate; // shift base (30%-tier) intermediate rates by the tier's discount
+    const body = document.getElementById('ratesTableBody');
+    body.innerHTML = ACCUM_OPTIONS.map(a => {
+      const rate = ACCUM_RATE_TABLE[a] - delta;
+      return `<tr class="${a === selectedAccum ? 'active-rate' : ''}">
+        <td>${a} мес.</td>
+        <td>${rate.toFixed(1)}%</td>
+        <td>${finalRate.toFixed(1)}%</td>
+      </tr>`;
+    }).join('');
   }
 
   methodToggle.querySelectorAll('button').forEach(btn => {
@@ -550,15 +648,16 @@
     const t = (jarnaPct - 30) / 20; // 0 at 30%, 1 at 50%
 
     const finalRate = lerp(10, 5, t);
-    const intermRate = finalRate + 2;
+    const intermRate = ACCUM_RATE_TABLE[selectedAccum] - (10 - finalRate);
     const maxTermYears = lerp(20, 25, t);
     const nominalMonths = Math.round(maxTermYears * 12);
 
-    const phase1 = PHASE1_MONTHS;
+    const phase1 = selectedAccum;
     const totalMonths = selectedTerm;
     const phase2 = Math.max(totalMonths - phase1, 1);
 
     jarnaPctLabel.textContent = jarnaPct + '%';
+    buildRatesTable(jarnaPct, finalRate);
 
     // --- Phase 1: intermediate loan over full price, nominal term ---
     const rLoan = intermRate / 12 / 100;
@@ -626,6 +725,11 @@
     document.getElementById('phase2Rate').textContent = finalRate.toFixed(1) + '% (' + (finalRate + 0.5).toFixed(1) + '%)';
     document.getElementById('phase2Payment').textContent = fmt(phase2Payment);
 
+    document.getElementById('infoExample').textContent =
+      `Мысалы, сіз құны ${fmt(price)} тұрғын үй алғыңыз келеді, бастапқы жарна ${fmt(jarnaAmount)} (${jarnaPct}%) құрайды.\n\n` +
+      `Алғашқы ${phase1} ай: заём бойынша төлем ${fmt(loanPaymentNow)} + депозитке жарна ${fmt(depositMonthly)} = барлығы ${fmt(loanPaymentNow + depositMonthly)}/ай.\n\n` +
+      `${phase1 + 1}-ші айда: депозит (~${fmt(depositTotal)}) қарызды азайтады. Қалған ~${fmt(phase2Loan)} тұрғын үй заемына ауысады — ставка ${finalRate.toFixed(1)}%, тағы ${phase2} ай.`;
+
     buildSchedule(price, rLoan, nominalMonths, phase1, depositMonthly, phase2Loan, rFinal, phase2, intermPaymentAnnuity);
   }
 
@@ -673,6 +777,7 @@
     `).join('');
   }
 
+  buildAccumPills();
   buildTermPills();
   calculate();
 </script>
