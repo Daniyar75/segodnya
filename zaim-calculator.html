@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор промежуточного жилищного займа</title>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #121212;
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+    a.back-link {
+      color: #ff8a8a;
+      text-decoration: none;
+      font-size: 0.95em;
+    }
+    a.back-link:hover { text-decoration: underline; }
+    h1 {
+      font-size: 1.4em;
+      margin: 10px 0 4px;
+    }
+    .disclaimer {
+      font-size: 0.85em;
+      color: #bbb;
+      margin-bottom: 20px;
+    }
+    .layout {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .panel {
+      background-color: #1e1e1e;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .params-panel {
+      flex: 1 1 480px;
+      min-width: 320px;
+    }
+    .result-panel {
+      flex: 1 1 400px;
+      min-width: 320px;
+      position: sticky;
+      top: 20px;
+    }
+    .type-tabs, .method-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .type-tabs button, .method-tabs button {
+      flex: 1 1 auto;
+      background-color: #2a2a2a;
+      color: white;
+      border: 1px solid #3a3a3a;
+      padding: 10px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9em;
+    }
+    .type-tabs button.active, .method-tabs button.active {
+      background-color: #ff5252;
+      border-color: #ff5252;
+    }
+    .field-group {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.85em;
+      color: #ccc;
+      margin-bottom: 4px;
+    }
+    label .hint {
+      color: #888;
+      font-weight: normal;
+    }
+    input[type="number"], input[type="text"], input[type="date"] {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: 1px solid #3a3a3a;
+      background-color: #2a2a2a;
+      color: white;
+      font-size: 1em;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin-top: 6px;
+    }
+    .row-2 {
+      display: flex;
+      gap: 12px;
+    }
+    .row-2 > * { flex: 1; }
+    .field-error {
+      color: #ff8a8a;
+      font-size: 0.8em;
+      margin-top: 4px;
+      display: none;
+    }
+    .advanced-toggle {
+      background: none;
+      border: none;
+      color: #ff8a8a;
+      cursor: pointer;
+      font-size: 0.9em;
+      padding: 0;
+      margin: 6px 0 14px;
+      text-decoration: underline;
+    }
+    .advanced-block {
+      display: none;
+      border-top: 1px solid #333;
+      padding-top: 14px;
+    }
+    .advanced-block.open { display: block; }
+
+    .timeline {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-size: 0.75em;
+      color: #ccc;
+      position: relative;
+    }
+    .timeline .point {
+      flex: 1;
+      text-align: center;
+      position: relative;
+    }
+    .timeline .point::before {
+      content: "";
+      display: block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ff5252;
+      margin: 0 auto 6px;
+    }
+    .timeline .point .label { font-weight: bold; color: white; }
+
+    .result-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .result-tabs button {
+      flex: 1;
+      background-color: #2a2a2a;
+      color: #ccc;
+      border: 1px solid #3a3a3a;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+    .result-tabs button.active {
+      background-color: #333;
+      color: white;
+      border-color: #ff5252;
+    }
+    .result-view { display: none; }
+    .result-view.active { display: block; }
+
+    .main-metric {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .main-metric .value {
+      font-size: 2em;
+      font-weight: bold;
+    }
+    .main-metric .caption {
+      font-size: 0.85em;
+      color: #ccc;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .metric {
+      background-color: #262626;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .metric .label { font-size: 0.75em; color: #999; }
+    .metric .value { font-size: 1.05em; font-weight: bold; }
+
+    .explain-box {
+      background-color: #262626;
+      border-left: 3px solid #ff5252;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.85em;
+      color: #ddd;
+      margin-bottom: 14px;
+    }
+
+    .warning-box {
+      background-color: #3a2a10;
+      border-left: 3px solid #ffb020;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.85em;
+      color: #ffdca0;
+      margin-bottom: 14px;
+    }
+    .error-box {
+      background-color: #3a1010;
+      border-left: 3px solid #ff5252;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.85em;
+      color: #ffb0b0;
+      margin-bottom: 14px;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .actions-row button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9em;
+      background-color: #333;
+      color: white;
+    }
+    .actions-row button.primary {
+      background-color: #ff5252;
+    }
+    .actions-row button:hover { opacity: 0.9; }
+
+    table.schedule {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8em;
+      margin-top: 10px;
+    }
+    table.schedule th, table.schedule td {
+      border-bottom: 1px solid #333;
+      padding: 6px 4px;
+      text-align: right;
+    }
+    table.schedule th:first-child, table.schedule td:first-child { text-align: left; }
+    table.schedule tr.phase-GRACE td { color: #ffd27a; }
+    table.schedule tr.phase-HOUSING td { color: #8ad0ff; }
+
+    .schedule-wrapper {
+      max-height: 400px;
+      overflow-y: auto;
+      display: none;
+      margin-top: 10px;
+    }
+    .schedule-wrapper.open { display: block; }
+    .schedule-filter {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .schedule-filter button {
+      flex: 1;
+      background-color: #2a2a2a;
+      color: #ccc;
+      border: 1px solid #3a3a3a;
+      border-radius: 6px;
+      padding: 6px;
+      cursor: pointer;
+      font-size: 0.75em;
+    }
+    .schedule-filter button.active { background-color: #444; color: white; }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .compare-card {
+      background-color: #222;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .compare-card h3 { margin: 0 0 8px; font-size: 1em; }
+    .compare-card .row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82em;
+      padding: 4px 0;
+      border-bottom: 1px solid #333;
+    }
+
+    footer.print-only { display: none; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; color: black; }
+      .panel { background: white; }
+    }
+
+    @media (max-width: 820px) {
+      .result-panel { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <a class="back-link no-print" href="Index.html">← Назад</a>
+  <h1>Калькулятор промежуточного жилищного займа</h1>
+  <p class="disclaimer">Предварительный расчет. Не является офертой Банка. Итоговые условия подтверждаются в кредитном процессе АО «Отбасы банк».</p>
+
+  <div class="layout">
+    <div class="panel params-panel no-print">
+      <div class="type-tabs" id="typeTabs">
+        <button data-type="STANDARD" class="active">Стандарт</button>
+        <button data-type="ZHENIL">Жеңіл</button>
+        <button data-type="ZHENIL_2">Жеңіл 2</button>
+        <button data-type="COMPARE">Сравнить</button>
+      </div>
+
+      <div class="field-group">
+        <label for="contractAmount">Договорная сумма (стоимость жилья) <span class="hint">₸</span></label>
+        <input type="number" id="contractAmount" value="10000000" min="0" step="100000" />
+        <input type="range" id="contractAmountRange" min="1000000" max="200000000" step="100000" value="10000000" />
+        <div class="field-error" id="err-contractAmount"></div>
+      </div>
+
+      <div class="field-group">
+        <label for="savingsAmount">Накопления ЖСС <span class="hint">не менее 50% договорной суммы</span></label>
+        <input type="number" id="savingsAmount" value="5000000" min="0" step="100000" />
+        <input type="range" id="savingsAmountRange" min="0" max="200000000" step="100000" value="5000000" />
+        <div class="field-error" id="err-savingsAmount"></div>
+      </div>
+
+      <div class="row-2 field-group">
+        <div>
+          <label for="totalTermMonths">Срок займа <span class="hint">мес.</span></label>
+          <input type="number" id="totalTermMonths" value="60" min="6" max="300" step="1" />
+          <div class="field-error" id="err-totalTermMonths"></div>
+        </div>
+        <div>
+          <label for="transitionMonths">Переход через <span class="hint">мес.</span></label>
+          <input type="number" id="transitionMonths" value="24" min="1" step="1" />
+          <div class="field-error" id="err-transitionMonths"></div>
+        </div>
+      </div>
+
+      <div class="field-group" id="graceField" style="display:none;">
+        <label for="graceMonths">Срок отсрочки «Жеңіл» <span class="hint">мес. (36 при 7–8,5%, 60 при 5%)</span></label>
+        <input type="number" id="graceMonths" value="36" min="0" step="1" />
+        <div class="field-error" id="err-graceMonths"></div>
+      </div>
+
+      <div class="method-tabs" id="methodTabs">
+        <button data-method="ANNUITY" class="active">Аннуитет</button>
+        <button data-method="EQUAL_PRINCIPAL">Равные доли</button>
+      </div>
+
+      <button class="advanced-toggle" id="advancedToggle">Дополнительные условия ▾</button>
+      <div class="advanced-block" id="advancedBlock">
+        <div class="row-2 field-group">
+          <div>
+            <label for="intermediateRate">Ставка промежуточного займа <span class="hint">% годовых</span></label>
+            <input type="number" id="intermediateRate" value="8.5" min="0" max="30" step="0.1" />
+          </div>
+          <div>
+            <label for="housingRate">Ставка жилищного займа <span class="hint">% годовых</span></label>
+            <input type="number" id="housingRate" value="8.5" min="0" max="30" step="0.1" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="housingTermMonths">Срок жилищного займа <span class="hint">мес.</span></label>
+          <input type="number" id="housingTermMonths" value="36" min="6" max="300" step="1" />
+        </div>
+        <div class="field-group">
+          <label for="repairAmount">Сумма на ремонт <span class="hint">₸, не более 20% от суммы займа</span></label>
+          <input type="number" id="repairAmount" value="0" min="0" step="100000" />
+          <div class="field-error" id="err-repairAmount"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel result-panel">
+      <div id="resultBody"></div>
+      <div class="actions-row no-print">
+        <button id="scheduleBtn">Показать график</button>
+        <button id="printBtn">Печать / PDF</button>
+      </div>
+      <div class="schedule-wrapper" id="scheduleWrapper">
+        <div class="schedule-filter" id="scheduleFilter">
+          <button data-filter="ALL" class="active">Все</button>
+          <button data-filter="INTERMEDIATE">Промежуточная фаза</button>
+          <button data-filter="HOUSING">Жилищная фаза</button>
+        </div>
+        <table class="schedule" id="scheduleTable">
+          <thead>
+            <tr><th>№</th><th>Дата</th><th>Остаток на начало</th><th>Платеж</th><th>Основной долг</th><th>Вознаграждение</th><th>Остаток на конец</th></tr>
+          </thead>
+          <tbody id="scheduleTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/loanCalculator.js"></script>
+  <script src="js/loanCalculatorUI.js"></script>
+</body>
+</html>
