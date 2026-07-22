@@ -34,12 +34,88 @@
       margin-top: 20px;
       padding: 0 10px;
     }
+    .actions {
+      margin-top: 20px;
+    }
+    .calculator {
+      display: none;
+      margin: 20px auto 0;
+      background-color: #1e1e1e;
+      border-radius: 10px;
+      padding: 15px;
+      width: 260px;
+    }
+    .calculator.open {
+      display: block;
+    }
+    .calc-display {
+      width: 100%;
+      box-sizing: border-box;
+      font-size: 1.5em;
+      text-align: right;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: none;
+      border-radius: 6px;
+      background-color: #2a2a2a;
+      color: white;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .calc-grid button {
+      padding: 15px 0;
+      font-size: 1.1em;
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 6px;
+    }
+    .calc-grid button.op {
+      background-color: #444;
+    }
+    .calc-grid button.op:hover {
+      background-color: #666;
+    }
   </style>
 </head>
 <body>
   <div>
-    <button id="motivateBtn">💥 Дай мотивацию</button>
+    <div class="actions">
+      <button id="motivateBtn">💥 Дай мотивацию</button>
+      <button id="calcToggleBtn">🧮 Калькулятор</button>
+    </div>
     <p class="motivation-text" id="motivationText"></p>
+
+    <div class="calculator" id="calculator">
+      <input type="text" class="calc-display" id="calcDisplay" value="0" readonly />
+      <div class="calc-grid">
+        <button class="op" data-action="clear">C</button>
+        <button class="op" data-action="backspace">⌫</button>
+        <button class="op" data-value="%">%</button>
+        <button class="op" data-value="/">÷</button>
+
+        <button data-value="7">7</button>
+        <button data-value="8">8</button>
+        <button data-value="9">9</button>
+        <button class="op" data-value="*">×</button>
+
+        <button data-value="4">4</button>
+        <button data-value="5">5</button>
+        <button data-value="6">6</button>
+        <button class="op" data-value="-">−</button>
+
+        <button data-value="1">1</button>
+        <button data-value="2">2</button>
+        <button data-value="3">3</button>
+        <button class="op" data-value="+">+</button>
+
+        <button data-value="0">0</button>
+        <button data-value=".">.</button>
+        <button class="op" data-action="equals" style="grid-column: span 2;">=</button>
+      </div>
+    </div>
   </div>
   <script>
     const motivations = [
@@ -99,6 +175,58 @@
     document.getElementById("motivateBtn").addEventListener("click", function () {
       const randomIndex = Math.floor(Math.random() * motivations.length);
       document.getElementById("motivationText").innerText = motivations[randomIndex];
+    });
+
+    const calculator = document.getElementById("calculator");
+    const calcToggleBtn = document.getElementById("calcToggleBtn");
+    const calcDisplay = document.getElementById("calcDisplay");
+    let calcExpression = "";
+
+    calcToggleBtn.addEventListener("click", function () {
+      calculator.classList.toggle("open");
+    });
+
+    function updateCalcDisplay() {
+      calcDisplay.value = calcExpression === "" ? "0" : calcExpression;
+    }
+
+    document.querySelectorAll(".calc-grid button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        const action = button.dataset.action;
+        const value = button.dataset.value;
+
+        if (action === "clear") {
+          calcExpression = "";
+          updateCalcDisplay();
+          return;
+        }
+
+        if (action === "backspace") {
+          calcExpression = calcExpression.slice(0, -1);
+          updateCalcDisplay();
+          return;
+        }
+
+        if (action === "equals") {
+          if (!/^[0-9+\-*/.%\s]+$/.test(calcExpression)) {
+            calcDisplay.value = "Ошибка";
+            calcExpression = "";
+            return;
+          }
+          try {
+            const result = Function('"use strict"; return (' + calcExpression + ")")();
+            calcExpression = String(result);
+            updateCalcDisplay();
+          } catch (e) {
+            calcDisplay.value = "Ошибка";
+            calcExpression = "";
+          }
+          return;
+        }
+
+        calcExpression += value;
+        updateCalcDisplay();
+      });
     });
   </script>
 </body>
