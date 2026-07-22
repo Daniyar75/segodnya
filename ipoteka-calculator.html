@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Накопительная ипотека — калькулятор</title>
+<style>
+  :root {
+    --accent: #f5511e;
+    --accent-dark: #d5410f;
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --text: #1c1f26;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    background: linear-gradient(135deg, #1c1f26, #2c313d);
+    color: #fff;
+    padding: 40px 20px 90px;
+    text-align: center;
+  }
+  header .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    margin: 0 0 10px;
+    font-size: 1.9rem;
+  }
+  header p {
+    margin: 0 auto;
+    max-width: 640px;
+    color: #c7cad1;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: -60px auto 60px;
+    padding: 0 20px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 24px;
+  }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    padding: 28px;
+  }
+  .card h2 {
+    margin: 0 0 20px;
+    font-size: 1.15rem;
+  }
+  .field {
+    margin-bottom: 24px;
+  }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .field label .val {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+  .minmax {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: #9ca3af;
+    margin-top: 6px;
+  }
+  .toggle-group {
+    display: flex;
+    gap: 10px;
+  }
+  .toggle-group button {
+    flex: 1;
+    padding: 14px 10px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+    transition: 0.15s;
+    text-align: left;
+  }
+  .toggle-group button small {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 0.75rem;
+    margin-top: 4px;
+  }
+  .toggle-group button.active {
+    border-color: var(--accent);
+    background: #fff5f2;
+    color: var(--accent-dark);
+  }
+  .toggle-group button.active small { color: var(--accent-dark); }
+
+  .result-card {
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    color: #fff;
+  }
+  .result-card h2 { color: #fff; }
+  .monthly {
+    font-size: 2.3rem;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .monthly-label {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 22px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-top: 1px solid rgba(255,255,255,0.2);
+    font-size: 0.9rem;
+  }
+  .stat-row span:first-child { color: rgba(255,255,255,0.8); }
+  .stat-row span:last-child { font-weight: 700; }
+
+  .conditions {
+    margin-top: 24px;
+  }
+  .conditions ul {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+
+  .schedule-toggle {
+    margin-top: 20px;
+    background: none;
+    border: none;
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.88rem;
+    padding: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 0.85rem;
+  }
+  th, td {
+    text-align: right;
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+
+  footer {
+    text-align: center;
+    color: #9ca3af;
+    font-size: 0.78rem;
+    padding: 0 20px 40px;
+    max-width: 720px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="badge">Накопительная ипотека</span>
+  <h1>Ипотечный калькулятор</h1>
+  <p>Совместная программа с BI Group на новостройки по договору долевого участия.
+     Ставка зависит от размера первоначального взноса — рассчитайте платёж заранее.</p>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <div class="card">
+      <h2>Параметры кредита</h2>
+
+      <div class="field">
+        <label>Стоимость жилья <span class="val" id="priceVal">25 000 000 ₸</span></label>
+        <input type="range" id="price" min="5000000" max="80000000" step="500000" value="25000000" />
+        <div class="minmax"><span>5 000 000 ₸</span><span>80 000 000 ₸</span></div>
+      </div>
+
+      <div class="field">
+        <label>Первоначальный взнос</label>
+        <div class="toggle-group">
+          <button type="button" class="tier active" data-rate="10" data-term="20" data-percent="30">
+            30%
+            <small>ставка 10%, срок до 20 лет</small>
+          </button>
+          <button type="button" class="tier" data-rate="5" data-term="25" data-percent="50">
+            50%
+            <small>ставка 5%, срок до 25 лет</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Срок кредита <span class="val" id="termVal">20 лет</span></label>
+        <input type="range" id="term" min="1" max="20" step="1" value="20" />
+        <div class="minmax"><span>1 год</span><span id="termMax">20 лет</span></div>
+      </div>
+
+      <div class="conditions">
+        <h2 style="font-size:1rem;">Условия программы</h2>
+        <ul>
+          <li>Взнос 30% — ставка 10% годовых (ГЭСВ 10.5%), срок до 20 лет</li>
+          <li>Взнос 50% — ставка 5% годовых (ГЭСВ 5.1%), срок до 25 лет</li>
+          <li>Только новостройки BI Group, оформление по ДДУ</li>
+          <li>Возраст заёмщика: 25–50 лет, гражданство РК</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card result-card">
+      <h2>Ежемесячный платёж</h2>
+      <div class="monthly" id="monthly">0 ₸</div>
+      <div class="monthly-label">аннуитетный платёж</div>
+
+      <div class="stat-row"><span>Сумма кредита</span><span id="loanAmount">0 ₸</span></div>
+      <div class="stat-row"><span>Первоначальный взнос</span><span id="downAmount">0 ₸</span></div>
+      <div class="stat-row"><span>Ставка</span><span id="rateVal">10% годовых</span></div>
+      <div class="stat-row"><span>Переплата по кредиту</span><span id="overpay">0 ₸</span></div>
+      <div class="stat-row"><span>Итого выплат</span><span id="totalPay">0 ₸</span></div>
+
+      <button class="schedule-toggle" id="scheduleBtn">Показать график платежей по годам ▾</button>
+    </div>
+  </div>
+
+  <div class="card" id="scheduleCard" style="display:none; margin-top:24px;">
+    <h2>График погашения по годам</h2>
+    <table>
+      <thead>
+        <tr><th>Год</th><th>Погашено долга</th><th>Начислено процентов</th><th>Остаток долга</th></tr>
+      </thead>
+      <tbody id="scheduleBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<footer>
+  Это неофициальный демонстрационный калькулятор, воссозданный по открытым данным о программе
+  «Накопительная ипотека» Freedom Bank и BI Group. Точные условия, ставки и требования уточняйте
+  на официальном сайте банка перед подачей заявки.
+</footer>
+
+<script>
+  const priceInput = document.getElementById('price');
+  const termInput = document.getElementById('term');
+  const tierButtons = document.querySelectorAll('.tier');
+  const scheduleBtn = document.getElementById('scheduleBtn');
+  const scheduleCard = document.getElementById('scheduleCard');
+
+  let currentRate = 10;
+  let currentTermMax = 20;
+  let currentPercent = 30;
+
+  const fmt = (n) => Math.round(n).toLocaleString('ru-RU') + ' ₸';
+
+  function setTier(btn) {
+    tierButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentRate = parseFloat(btn.dataset.rate);
+    currentTermMax = parseInt(btn.dataset.term, 10);
+    currentPercent = parseInt(btn.dataset.percent, 10);
+
+    termInput.max = currentTermMax;
+    if (parseInt(termInput.value, 10) > currentTermMax) {
+      termInput.value = currentTermMax;
+    }
+    document.getElementById('termMax').textContent = currentTermMax + ' лет';
+    document.getElementById('rateVal').textContent = currentRate + '% годовых';
+    calculate();
+  }
+
+  tierButtons.forEach(btn => btn.addEventListener('click', () => setTier(btn)));
+
+  function calculate() {
+    const price = parseFloat(priceInput.value);
+    const termYears = parseInt(termInput.value, 10);
+    const months = termYears * 12;
+    const downAmount = price * currentPercent / 100;
+    const loanAmount = price - downAmount;
+    const monthlyRate = currentRate / 12 / 100;
+
+    const factor = Math.pow(1 + monthlyRate, months);
+    const monthly = loanAmount * monthlyRate * factor / (factor - 1);
+
+    const totalPay = monthly * months;
+    const overpay = totalPay - loanAmount;
+
+    document.getElementById('priceVal').textContent = fmt(price);
+    document.getElementById('termVal').textContent = termYears + (termYears === 1 ? ' год' : (termYears < 5 ? ' года' : ' лет'));
+    document.getElementById('monthly').textContent = fmt(monthly);
+    document.getElementById('loanAmount').textContent = fmt(loanAmount);
+    document.getElementById('downAmount').textContent = fmt(downAmount) + ` (${currentPercent}%)`;
+    document.getElementById('overpay').textContent = fmt(overpay);
+    document.getElementById('totalPay').textContent = fmt(totalPay);
+
+    buildSchedule(loanAmount, monthlyRate, months, termYears);
+  }
+
+  function buildSchedule(loanAmount, monthlyRate, months, termYears) {
+    let balance = loanAmount;
+    const monthly = loanAmount * monthlyRate * Math.pow(1 + monthlyRate, months) / (Math.pow(1 + monthlyRate, months) - 1);
+    const rows = [];
+    let yearPrincipal = 0, yearInterest = 0;
+
+    for (let m = 1; m <= months; m++) {
+      const interest = balance * monthlyRate;
+      const principal = monthly - interest;
+      balance -= principal;
+      yearPrincipal += principal;
+      yearInterest += interest;
+
+      if (m % 12 === 0 || m === months) {
+        rows.push({
+          year: Math.ceil(m / 12),
+          principal: yearPrincipal,
+          interest: yearInterest,
+          balance: Math.max(balance, 0)
+        });
+        yearPrincipal = 0;
+        yearInterest = 0;
+      }
+    }
+
+    const body = document.getElementById('scheduleBody');
+    body.innerHTML = rows.map(r => `
+      <tr>
+        <td>${r.year}</td>
+        <td>${fmt(r.principal)}</td>
+        <td>${fmt(r.interest)}</td>
+        <td>${fmt(r.balance)}</td>
+      </tr>
+    `).join('');
+  }
+
+  scheduleBtn.addEventListener('click', () => {
+    const isHidden = scheduleCard.style.display === 'none';
+    scheduleCard.style.display = isHidden ? 'block' : 'none';
+    scheduleBtn.textContent = isHidden ? 'Скрыть график платежей ▴' : 'Показать график платежей по годам ▾';
+  });
+
+  priceInput.addEventListener('input', calculate);
+  termInput.addEventListener('input', calculate);
+
+  calculate();
+</script>
+
+</body>
+</html>
